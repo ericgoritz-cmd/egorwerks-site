@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your 42 Shelves account</title>
+<meta name="description" content="Ask Egor Werks LLC to delete your 42 Shelves account and data.">
+<style>
+  :root { --bg:#f9faf5; --ink:#17201d; --muted:#5d6b66; --line:#d9ded6; --go:#1f9d5c; --bad:#b3261e; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:28px 20px 44px; }
+  h1 { font-size:1.6rem; line-height:1.2; margin:0 0 10px; }
+  p, li { margin:0 0 10px; }
+  .card { background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:20px; margin:16px 0; }
+  .card h2 { font-size:1.15rem; margin:0 0 8px; }
+  label { display:block; font-weight:600; margin:0 0 6px; }
+  .field { margin-bottom:16px; }
+  input[type=text], input[type=email] { width:100%; font:inherit; padding:13px 14px; border:1.5px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  button { width:100%; font:inherit; font-weight:700; padding:14px; border:0; border-radius:12px; background:var(--ink); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.6; }
+  .msg { margin:12px 0 0; }
+  .msg.bad { color:var(--bad); }
+  a { color:var(--go); font-weight:600; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="../">&larr; Home</a></nav>
+  <h1>Delete your 42 Shelves account</h1>
+  <p>42 Shelves is an app made by Egor Werks LLC. You can delete your account in the app under Settings, or ask for it here without the app.</p>
+
+  <section class="card">
+    <h2>What gets deleted</h2>
+    <ul>
+      <li>Your account: email, name and sign-in.</li>
+      <li>Your read count and any reads or credits on the account.</li>
+      <li>Your saved finds and scan photos.</li>
+      <li>Screenshots you added.</li>
+    </ul>
+    <p>Store and product locations you helped fix stay in the shared store data, with nothing that links them to you. Purchase records are kept only as long as tax and accounting rules require.</p>
+  </section>
+
+  <section class="card" id="formCard">
+    <h2>Ask us to delete it</h2>
+    <form id="del" novalidate>
+      <div class="field">
+        <label for="name">Your name</label>
+        <input type="text" id="name" autocomplete="name" maxlength="80" required>
+      </div>
+      <div class="field">
+        <label for="email">The email you signed up with</label>
+        <input type="email" id="email" autocomplete="email" inputmode="email" maxlength="200" required>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label for="website">Leave this empty</label>
+        <input type="text" id="website" tabindex="-1" autocomplete="off">
+      </div>
+      <button type="submit" id="go">Delete my account</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="card" id="doneCard" hidden>
+    <h2 id="doneTitle">Request received</h2>
+    <p id="doneText">We'll delete your account and its data within 30 days.</p>
+  </section>
+
+  <p>Questions? Email <a href="mailto:eric@egorwerks.com">eric@egorwerks.com</a>. Accounts are removed within 30 days of a request.</p>
+</main>
+<script>
+(function () {
+  var URL = "https://wllclgrxmlberpapjnva.supabase.co/rest/v1/rpc/shelfie_delete_request";
+  var KEY = "sb_publishable_x3nx627PNjxLMQdzApFkLQ_xeIGunpU";
+  var msg = document.getElementById("msg"), go = document.getElementById("go");
+  function say(t, bad) { msg.textContent = t; msg.className = "msg" + (bad ? " bad" : ""); }
+  function done(title, text) {
+    document.getElementById("doneTitle").textContent = title;
+    if (text) document.getElementById("doneText").textContent = text;
+    document.getElementById("formCard").hidden = true;
+    document.getElementById("doneCard").hidden = false;
+  }
+  document.getElementById("del").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = document.getElementById("name").value.trim();
+    var email = document.getElementById("email").value.trim();
+    var website = document.getElementById("website").value;
+    if (!name) { say("Please add your name.", true); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say("Please check your email address.", true); return; }
+    go.disabled = true; say("Sending your request...");
+    fetch(URL, { method: "POST", headers: { "Content-Type": "application/json", "apikey": KEY },
+      body: JSON.stringify({ p_name: name, p_email: email, p_website: website })
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (res) {
+      if (res === "ok") done("Request received");
+      else if (res === "already") done("We already have your request", "We'll delete your account within 30 days of your first request.");
+      else { go.disabled = false; say(res === "busy" ? "Lots of requests right now. Please try again in a bit, or email eric@egorwerks.com." : "Please check your name and email and try again.", true); }
+    }).catch(function () { go.disabled = false; say("Something went wrong. Please try again, or email eric@egorwerks.com.", true); });
+  });
+})();
+</script>
+</body>
+</html>
